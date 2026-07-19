@@ -238,7 +238,6 @@ def recvallShell(sock):
 def stopAudio(client):
     print(stdOutput("info")+"\033[0mDownloading Audio")
     timestr = time.strftime("%Y%m%d-%H%M%S")
-    data= ""
     flag =0
     data=recvall(client) 
     data = data.strip().replace("END123","").strip()
@@ -259,7 +258,6 @@ def stopAudio(client):
 def stopVideo(client):
     print(stdOutput("info")+"\033[0mDownloading Video")
     timestr = time.strftime("%Y%m%d-%H%M%S")
-    data= ""
     flag=0
     data=recvall(client) 
     data = data.strip().replace("END123","").strip()
