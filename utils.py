@@ -69,10 +69,10 @@ def is_valid_port(port):
     return i
 
 def execute(command):
-    return run(command, stdout=PIPE, stderr=PIPE, universal_newlines=True, shell=True)
+    return run(command, stdout=PIPE, stderr=PIPE, universal_newlines=True, shell=False)
 
 def executeCMD(command,queue):
-    result = run(command, stdout=PIPE, stderr=PIPE, universal_newlines=True, shell=True)
+    result = run(command, stdout=PIPE, stderr=PIPE, universal_newlines=True, shell=False)
     queue.put(result)
     return result
 
@@ -366,14 +366,14 @@ def build(ip,port,output,ngrok=False,ng=None,icon=None):
     except Exception as e:
         print(e)
         sys.exit()
-    java_version = execute("java -version")
+    java_version = execute(["java", "-version"])
     if java_version.returncode: print(stdOutput("error")+"Java not installed or found");exit()
     #version_no = re.search(pattern, java_version.stderr).groups()[0]
     # if float(version_no) > 1.8: print(stdOutput("error")+"Java 8 is required, Java version found "+version_no);exit()
     print(stdOutput("info")+"\033[0mGenerating APK")
     outFileName = output if output else "karma.apk"
     que = queue.Queue()
-    t = threading.Thread(target=executeCMD,args=["java -jar Jar_utils/apktool.jar b Compiled_apk  -o "+outFileName,que],)
+    t = threading.Thread(target=executeCMD,args=[["java", "-jar", "Jar_utils/apktool.jar", "b", "Compiled_apk", "-o", outFileName],que],)
     t.start()
     while t.is_alive(): animate("Building APK ")
     t.join()
@@ -382,7 +382,7 @@ def build(ip,port,output,ngrok=False,ng=None,icon=None):
     if not resOut.returncode:
         print(stdOutput("success")+"Successfully apk built in \033[1m\033[32m"+getpwd(outFileName)+"\033[0m")
         print(stdOutput("info")+"\033[0mSigning the apk")
-        t = threading.Thread(target=executeCMD,args=["java -jar Jar_utils/sign.jar -a "+outFileName+" --overwrite",que],)
+        t = threading.Thread(target=executeCMD,args=[["java", "-jar", "Jar_utils/sign.jar", "-a", outFileName, "--overwrite"],que],)
         t.start()
         while t.is_alive(): animate("Signing Apk ")
         t.join()
