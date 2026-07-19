@@ -29,7 +29,6 @@ banner = """\033[1m\033[91m
                                        \033[93m- By karma9874
 """
 
-pattern = '\"(\\d+\\.\\d+).*\"'
 
 def stdOutput(type_=None):
     if type_=="error":col="31m";str="ERROR"
@@ -368,8 +367,6 @@ def build(ip,port,output,ngrok=False,ng=None,icon=None):
         sys.exit()
     java_version = execute("java -version")
     if java_version.returncode: print(stdOutput("error")+"Java not installed or found");exit()
-    #version_no = re.search(pattern, java_version.stderr).groups()[0]
-    # if float(version_no) > 1.8: print(stdOutput("error")+"Java 8 is required, Java version found "+version_no);exit()
     print(stdOutput("info")+"\033[0mGenerating APK")
     outFileName = output if output else "karma.apk"
     que = queue.Queue()
