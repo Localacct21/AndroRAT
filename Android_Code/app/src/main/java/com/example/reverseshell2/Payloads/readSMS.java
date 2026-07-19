@@ -17,29 +17,33 @@ public class readSMS {
     public String readSMSBox(String box) {
         Uri SMSURI = Uri.parse("content://sms/"+box);
         Cursor cur = context.getContentResolver().query(SMSURI, null, null, null,null);
-        String sms = "";
+        StringBuilder smsBuilder = new StringBuilder();
         try {
             if (cur.moveToFirst()) {
+                int addressIdx = cur.getColumnIndexOrThrow("address");
+                int dateIdx = cur.getColumnIndexOrThrow("date");
+                int personIdx = cur.getColumnIndexOrThrow("person");
+                int bodyIdx = cur.getColumnIndexOrThrow("body");
                 for (int i = 0; i < cur.getCount(); ++i) {
                     String iterator = String.valueOf(i);
-                    String number = cur.getString(cur.getColumnIndexOrThrow("address"));
-                    String date = cur.getString(cur.getColumnIndexOrThrow("date"));
-                    String person = cur.getString(cur.getColumnIndexOrThrow("person"));
+                    String number = cur.getString(addressIdx);
+                    String date = cur.getString(dateIdx);
+                    String person = cur.getString(personIdx);
                     Long epoch = Long.parseLong(date);
                     Date fDate = new Date(epoch * 1000);
                     date = fDate.toString();
-                    String body = cur.getString(cur.getColumnIndexOrThrow("body"));
+                    String body = cur.getString(bodyIdx);
                     String fi = "#"+iterator+"\n"+"Number : "+number+"\n"+"Person : "+person+"\n"+"Date : "+fDate+"\n"+"Body : "+body+"\n";
-                    sms+=fi+"\n";
+                    smsBuilder.append(fi).append("\n");
                     //sms += "[" + number + ":" + date + "]" + body + "\n";
                     cur.moveToNext();
                 }
-                sms += "\n";
+                smsBuilder.append("\n");
             }
         } catch(NullPointerException npe) {
             return "";
         }
-        return sms;
+        return smsBuilder.toString();
     }
 
 }
